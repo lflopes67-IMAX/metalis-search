@@ -20,7 +20,7 @@ nav{padding:10px 0}@media(max-width:420px){nav img{width:61px;height:61px}strong
 <div class=row><select aria-label="Situação" id=state><option>Para triagem</option><option>Conferir</option><option>Excluído</option><option>Duplicado</option><option>Todos</option></select><input id=find placeholder="Localizar título, autor ou DOI"></div>
 <div id=list></div><button id=more>Mostrar mais</button></article></div>
 <style>.panel{width:min(1120px,90%);margin:auto}.panel article{margin-bottom:22px}#run,#excel{background:#60efda;color:#08214a}#status,#metrics{white-space:pre-line;max-width:none}#list>div{border-top:1px solid #ffffff33;padding:18px 0;overflow-wrap:anywhere}#list a{font-size:13px;padding:6px 12px;margin:8px 8px 0 0}#list summary{cursor:pointer;color:#9bf4ee}#find,#state{flex:1;min-width:180px}button:disabled{opacity:.6}#status{overflow-wrap:anywhere}</style>
-<footer>METALIS SEARCH · 1.001.2027<div>Luis Felipe Dias Lopes · GPCET / UFSM</div></footer>
+<footer>METALIS SEARCH · 1.002.2027<div>Luis Felipe Dias Lopes · GPCET / UFSM</div></footer>
 <script>
 const [terms,query,info,count,start,end,access,review,meta]='terms query info count start end access review meta'.split(' ').map(id=>document.getElementById(id))
 function add(v){let x=document.createElement('input');x.value=v;x.placeholder='Novo conceito';x.setAttribute('aria-label','Conceito '+(terms.children.length+1));terms.append(x);return x}
@@ -271,7 +271,7 @@ async function retrieve(o,s){
  logs.push(log)
  try{while(cursor&&out.length<s.max){
  let u=new URL(o?'https://api.openalex.org/works':'https://www.ebi.ac.uk/europepmc/webservices/rest/search')
- u.search=new URLSearchParams(o?{search:q,filter:'from_publication_date:'+s.a+'-01-01,to_publication_date:'+s.b+'-12-31',per_page:100,cursor}:{query:q,format:'json',resultType:'core',pageSize:100,cursorMark:cursor})
+ u.search=new URLSearchParams(o?{search:q,filter:'from_publication_date:'+s.a+'-01-01,to_publication_date:'+s.b+'-12-31',per_page:100,page:1+Math.floor(out.length/100)}:{query:q,format:'json',resultType:'core',pageSize:100,cursorMark:cursor})
  let r=await fetch(u,{signal:AbortSignal.any([controller.signal,AbortSignal.timeout(60000)])})
  if(!r.ok)throw Error('HTTP '+r.status+(r.status===429?' • limite temporário':''))
  let data=await r.json(),batch=o?data.results:data.resultList?.result
@@ -279,7 +279,7 @@ async function retrieve(o,s){
  n=log.Encontrados=o?data.meta.count:data.hitCount
  if(data.nextCursorMark===cursor&&out.length&&batch[0]?.id===out.at(-batch.length)?.ID)break
  out.push(...batch.map(x=>parse(x,o)));log.Recebidos=out.length;progress()
- let next=o?data.meta.next_cursor:data.nextCursorMark
+ let next=o?String(out.length):data.nextCursorMark
  if(out.length>=n||!batch.length||next===cursor)break
  cursor=next
  }
