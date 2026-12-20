@@ -10,22 +10,33 @@ nav{padding:10px 0}@media(max-width:420px){nav img{width:61px;height:61px}strong
 <div class=row><label><input type=checkbox checked value="Inglês"> Inglês</label><label><input type=checkbox checked value="Português"> Português</label><label><input type=checkbox checked value="Espanhol"> Espanhol</label></div>
 <select id="access" aria-label="Acesso"><option>Priorizar acesso aberto</option><option>Somente acesso aberto</option><option>Todos os tipos de acesso</option></select>
 <label><input id="review" type=checkbox> Excluir revisões sistemáticas</label><label><input id="meta" type=checkbox> Excluir meta-análises</label></article></section>
-<div class="panel"><article><h2><i>03</i> Bases científicas</h2>
+<div class="panel"><article id=filterbox>
+<h2><i>03</i> Critérios de seleção</h2>
+<aside>As bases retornam resultados pelos campos padrão. A conferência abaixo usa os metadados recebidos e mantém os registros originais no Excel.</aside>
+<div class=row><label>Onde procurar os conceitos<select id=fields><option value="Título,Resumo,Descritores">Título, resumo e descritores</option><option value="Título,Resumo">Título e resumo</option><option value="Título">Somente título</option><option value="Resumo">Somente resumo</option></select></label>
+<label>Aderência exigida para triagem<select id=rule><option value=all>Todos os conceitos (AND)</option><option value=any>Pelo menos um conceito</option><option value=off>Apenas sinalizar a aderência</option></select></label></div>
+<aside>Sinônimos contam como um conceito. A comparação ignora acentos, pontuação e maiúsculas. Inclua traduções, singular e plural nos descritores. Casos sem aderência suficiente vão para conferência.</aside>
+<h3>Tipos de documento</h3><div class=row><button id=articles>Somente artigos</button><button id=every>Todos os tipos</button></div><div id=kinds></div>
+<div id=exclude></div><aside>O tipo vem da base. Os filtros de revisão e meta-análise também procuram expressões no título. Confira as classificações antes da decisão final.</aside>
+<hr><div class=row><button id=apply disabled>Reaplicar filtros</button><button id=loadbook>Abrir Excel do METALIS SEARCH</button><input hidden type=file id=upload accept=".xlsx"></div>
+<aside id=notice role=status>Ao abrir um Excel, os conceitos e o período originais serão recuperados. Confira os demais filtros atuais.</aside></article>
+<style>#kinds,#exclude,#counts{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:16px 0}#kinds label,#exclude label,#counts div{margin:0;padding:10px;background:#153968;border-radius:9px}#kinds label:has(:checked){background:#15516a;color:#baffef}#filterbox hr{margin:20px 0;border:0;border-top:1px solid #ffffff33}#notice{display:block;margin-top:12px;color:#ffda95}#counts strong{display:block;color:#76f4df;font-size:27px}#counts div:nth-child(2) strong{color:#ffd084}#counts div:nth-child(3) strong{color:#ffb6ab}#filterbox .row label{min-width:min(260px,100%)}#filterbox button{font-size:14px}#filterbox select{font-size:15px}#summary{overflow-wrap:anywhere}</style>
+<article><h2><i>04</i> Bases científicas</h2>
 <div class=row><label><input id=oa type=checkbox checked> OpenAlex</label><label><input id=ep type=checkbox checked> Europe PMC</label><label>Registros por base<select id=limit><option>100</option><option>500</option><option>1000</option><option>5000</option></select></label></div>
 <aside>A busca usa os campos padrão de cada base. Os filtros são aplicados aos registros recebidos. Sem idioma marcado, todos entram. Dados ausentes ficam para conferência. Revisões são identificadas pelo tipo ou título e permanecem na planilha.</aside>
 <p class=row><button id=run>Buscar artigos →</button><button id=stop hidden>Interromper</button></p>
 <div id=status role=status></div></article>
-<article id=results hidden><div class=row><h2><i>04</i> Resultados</h2><button id=excel>Baixar Excel ↓</button></div>
-<aside id=summary></aside><p id=metrics></p>
+<article id=results hidden><div class=row><h2><i>05</i> Resultados</h2><button id=excel>Baixar Excel ↓</button></div>
+<aside id=summary></aside><p id=metrics></p><div id=counts></div><select id=coverage aria-label="Aderência"><option value="">Todas as aderências</option><option>Integral</option><option>Parcial</option><option>Sem correspondência</option><option>Indeterminada</option></select>
 <div class=row><select aria-label="Situação" id=state><option>Para triagem</option><option>Conferir</option><option>Excluído</option><option>Duplicado</option><option>Todos</option></select><input id=find placeholder="Localizar título, autor ou DOI"></div>
 <div id=list></div><button id=more>Mostrar mais</button></article></div>
 <style>.panel{width:min(1120px,90%);margin:auto}.panel article{margin-bottom:22px}#run,#excel{background:#60efda;color:#08214a}#status,#metrics{white-space:pre-line;max-width:none}#list>div{border-top:1px solid #ffffff33;padding:18px 0;overflow-wrap:anywhere}#list a{font-size:13px;padding:6px 12px;margin:8px 8px 0 0}#list summary{cursor:pointer;color:#9bf4ee}#find,#state{flex:1;min-width:180px}button:disabled{opacity:.6}#status{overflow-wrap:anywhere}</style>
-<footer>METALIS SEARCH · 1.002.2027<div>Luis Felipe Dias Lopes · GPCET / UFSM</div></footer>
+<footer>METALIS SEARCH · 1.003.2027<div>Luis Felipe Dias Lopes · GPCET / UFSM</div></footer>
 <script>
 const [terms,query,info,count,start,end,access,review,meta]='terms query info count start end access review meta'.split(' ').map(id=>document.getElementById(id))
 function add(v){let x=document.createElement('input');x.value=v;x.placeholder='Novo conceito';x.setAttribute('aria-label','Conceito '+(terms.children.length+1));terms.append(x);return x}
 function example(){terms.replaceChildren();['bioeconomy, bio-based economy','geopark, geoparks','sustainability'].forEach(add);refresh()}
-function refresh(){let groups=Array.from(terms.children,x=>x.value.replaceAll('"','').split(',').map(t=>t.trim()).filter(Boolean)).filter(g=>g.length);count.textContent=groups.length+' CONCEITO(S)';query.replaceChildren();groups.forEach((g,j)=>{if(j){let b=document.createElement('b');b.textContent='\nAND\n';query.append(b)}query.append('('+g.map(t=>'"'+t+'"').join(' OR ')+')')});if(!groups.length)query.textContent='Adicione um descritor.';let langs=Array.from(document.querySelectorAll('input[value][type=checkbox]:checked'),x=>x.value);info.textContent=[start.value+'–'+end.value,langs.join(', ')||'Todos os idiomas',access.value,review.checked?'Excluir RSL':'',meta.checked?'Excluir meta-análises':''].filter(Boolean).join(' · ');return groups.length&&start.value&&end.value&&start.checkValidity()&&end.checkValidity()&&+start.value<=+end.value}
+function refresh(){let groups=Array.from(terms.children,x=>x.value.replaceAll('"','').split(',').map(t=>t.trim()).filter(Boolean)).filter(g=>g.length);count.textContent=groups.length+' CONCEITO(S)';query.replaceChildren();groups.forEach((g,j)=>{if(j){let b=document.createElement('b');b.textContent='\nAND\n';query.append(b)}query.append('('+g.map(t=>'"'+t+'"').join(' OR ')+')')});if(!groups.length)query.textContent='Adicione um descritor.';let langs=Array.from(document.querySelectorAll('#editor input[value][type=checkbox]:checked'),x=>x.value);info.textContent=[start.value+'–'+end.value,langs.join(', ')||'Todos os idiomas',access.value,review.checked?'Excluir RSL':'',meta.checked?'Excluir meta-análises':''].filter(Boolean).join(' · ');return groups.length&&start.value&&end.value&&start.checkValidity()&&end.checkValidity()&&+start.value<=+end.value}
 function save(){if(!refresh())return alert('Confira os descritores e o período de 1500 a 2026.');let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([query.textContent+'\n\nFiltros planejados — '+info.textContent],{type:'text/plain;charset=utf-8'}));a.download='Estrategia.txt';a.click()}
 document.oninput=refresh;example()
 </script><script>/*! xlsx.js (C) 2013-present SheetJS -- http://sheetjs.com */
@@ -288,6 +299,84 @@ async function retrieve(o,s){
  progress();return out
 }
 function progress(){el('status').textContent=logs.map(l=>l.Base+'   '+l.Recebidos+' de '+(l.Encontrados??'…')+'   ·   '+l.Estado).join('\n')}
+let originals=[],currentAudit=[],source=''
+const types={'article':'Artigos','review':'Revisões','book':'Livros','book-chapter':'Capítulos','conference-paper':'Trabalhos em eventos','conference-abstract':'Resumos de eventos','dissertation':'Teses e dissertações','report':'Relatórios','preprint':'Preprints','peer-review':'Pareceres','other':'Outros'}
+for(const [k,v] of Object.entries(types)){
+ let label=document.createElement('label'),c=document.createElement('input');c.type='checkbox';c.checked=k==='article';c.value=k;label.append(c,' '+v);el('kinds').append(label)
+}
+el('exclude').append(review.parentElement,meta.parentElement)
+const checks=()=>[...document.querySelectorAll('#kinds input')]
+el('articles').onclick=el('every').onclick=e=>{checks().forEach(c=>c.checked=e.target.id==='every'||c.value==='article');document.oninput()}
+const norm=x=>String(x||'').normalize('NFD').replace(/\p{M}/gu,'').toLowerCase().replace(/[^\p{L}\p{N}]+/gu,' ').trim()
+function category(x){
+ let t=norm(x)
+ if(/reviewer report|peer review/.test(t))return 'peer-review'
+ if(/review|meta analysis/.test(t))return 'review'
+ if(/preprint/.test(t))return 'preprint'
+ if(/conference abstract/.test(t))return 'conference-abstract'
+ if(/conference paper|congress/.test(t))return 'conference-paper'
+ if(/journal article|research article|^article$/.test(t))return 'article'
+ return Object.keys(types).find(k=>norm(k)===t)||'other'
+}
+function filters(){
+ let groups=[...terms.children].map(x=>x.value.replaceAll('"','').split(',').map(norm).filter(Boolean)).filter(g=>g.length)
+ let kinds=checks().filter(c=>c.checked).map(c=>c.value)
+ if(!groups.length||!kinds.length||!refresh()){alert('Confira os conceitos, o período e os tipos de documento.');return}
+ return {groups,kinds,fields:el('fields').value.split(','),rule:el('rule').value,mode:el('rule').selectedOptions[0].textContent,q:query.textContent.replaceAll('\n',' '),info:info.textContent,a:start.value,b:end.value,max:+el('limit').value,open:access.selectedIndex,rev:review.checked,meta:meta.checked,lang:['en','pt','es'].filter((_,i)=>document.querySelectorAll('#editor input[type=checkbox]')[i].checked)}
+}
+function match(r,s,reason,check){
+ let kind=category(r.Tipo),text=norm(r.Título+' '+r.Tipos)
+ r.Categoria=types[kind]
+ if(!s.kinds.includes(kind))reason.push('Tipo documental • '+r.Categoria)
+ if(r.Ano&&(+r.Ano<+s.a||+r.Ano>+s.b))reason.push('Período')
+ if(s.rev&&/systematic (literature |evidence )?(review|synthesis|overview)|revisao sistematica|revision sistematica|revisao de literatura sistematica/.test(text))reason.push('Provável RSL')
+ if(s.meta&&/meta ?(analys|analis)/.test(text))reason.push('Provável meta-análise')
+ let fields=s.fields.map(k=>[k,' '+norm(r[k])+' ']),found=[],missing=[],evidence=[]
+ for(let group of s.groups){
+ let hits=[]
+ for(let [k,t] of fields)for(let w of group)if(t.includes(' '+w+' '))hits.push(k+' • '+w)
+ if(hits.length){found.push(group[0]);evidence.push(...hits)}else missing.push(group.join(' / '))
+ }
+ r.Cobertura=found.length+'/'+s.groups.length
+ r.Evidências=evidence.join('; ');r.Ausentes=missing.join('; ')
+ r.Lacunas=s.fields.filter(k=>!norm(r[k])).join(', ')
+ r.Aderência=!missing.length?'Integral':r.Lacunas?'Indeterminada':found.length?'Parcial':'Sem correspondência'
+ if((s.rule==='all'&&missing.length)||(s.rule==='any'&&!found.length))check.push(r.Aderência+' • '+r.Cobertura)
+}
+function display(){
+ let s=settings
+ records=classify(originals.map(x=>({...x})),s)
+ currentAudit=[{Versão:'1.003.2027',Origem:source,UTC:new Date().toISOString(),Conceitos:s.q,Critérios:s.info,Campos:s.fields.join(', '),Regra:s.mode,Tipos:s.kinds.map(k=>types[k]).join('; '),Método:'Conferência local por termos inteiros normalizados. Duplicação por DOI ou ID da base. Título e ano coincidentes para conferência.'}]
+ el('summary').textContent=s.q+' · '+s.info+' · '+s.fields.join(', ')+' · '+s.mode+' · '+currentAudit[0].Tipos
+ let opts=[...el('state').options].slice(0,4),counts=opts.map(o=>records.filter(r=>r.Situação===o.value).length)
+ el('metrics').textContent=records.length+' recebidos • '+(records.length-counts[3])+' únicos • '+records.filter(r=>r.Situação==='Para triagem'&&url(r.PDF)).length+' com link de PDF na triagem'
+ el('counts').replaceChildren()
+ opts.forEach((o,i)=>{let d=document.createElement('div'),b=document.createElement('strong');b.textContent=counts[i];d.append(b,o.value);el('counts').append(d)})
+ el('state').selectedIndex=Math.max(0,counts.findIndex(Boolean));el('find').value='';el('coverage').selectedIndex=0;el('results').hidden=false;el('apply').disabled=!originals.length;render()
+ el('notice').textContent=source+' • '+originals.length+' registros. Reaplicar não consulta as bases. Para ampliar a coleta, use Buscar artigos.'
+}
+el('apply').onclick=()=>{let s=filters();if(s){settings=s;display();el('results').scrollIntoView()}}
+el('loadbook').onclick=()=>el('upload').click()
+el('upload').onchange=async e=>{
+ let file=e.target.files[0];if(!file)return
+ try{
+ let book=XLSX.read(await file.arrayBuffer(),{type:'array',cellFormula:false})
+ let read=k=>XLSX.utils.sheet_to_json(book.Sheets[k],{defval:''})
+ let data=read(book.Sheets.Originais?'Originais':'Todos'),p=read('Protocolo')
+ if(!data.length||!p.length||!data.every(r=>r.ID&&r.Base&&'Título' in r))throw Error()
+ let q=String(p[0].Consulta).split(' AND FIRST_PDATE')[0],groups=q.split(/\s+AND\s+(?=\()/).map(g=>[...g.matchAll(/"([^"]+)"/g)].map(m=>m[1]).join(', ')).filter(Boolean)
+ let years=String(p[0].Período).match(/\d{4}/g)
+ if(!groups.length||years?.length!==2)throw Error()
+ terms.replaceChildren();groups.forEach(add);[start.value,end.value]=years
+ let s=filters();if(!s)return
+ settings=s;logs=p;source='Excel • '+file.name
+ originals=data.map(r=>{let x={...r};for(let k of ['Situação','Motivo','Tipos','Fontes','Possível','Aderência','Evidências','Ausentes','Cobertura','Categoria','Lacunas'])delete x[k];return x})
+ progress();display()
+ }catch(err){console.error(err);alert('Confira se o Excel possui registros e o protocolo original do METALIS SEARCH.')}
+ finally{e.target.value=''}
+}
+document.oninput=e=>{refresh();if(originals.length&&(!e||!el('results').contains(e.target)))el('notice').textContent='Filtros alterados. Reaplique à coleta atual ou faça nova busca para atualizar as bases.'}
+
 function classify(rows,s){
  let seen=new Map(),titles=new Map()
  for(let r of rows){
@@ -302,8 +391,7 @@ function classify(rows,s){
  let reason=[],check=[],txt=r.Título+' '+r.Tipos
  if(s.lang.length){if(!r.Idioma||r.Idioma==='und')check.push('Idioma ausente');else if(!s.lang.includes(r.Idioma))reason.push('Idioma')}
  if(s.open===1&&r.Aberto!=='Sim')(r.Aberto==='?'?check:reason).push('Acesso aberto sem confirmação')
- if(s.rev&&/systematic (literature )?review|revis[ãaóo]+n? sistem[áa]tica|revisão sistemática da literatura/i.test(txt))reason.push('Provável RSL')
- if(s.meta&&/meta[- ]?an[áa]l/i.test(txt))reason.push('Provável meta-análise')
+ match(r,s,reason,check)
  if(r.Possível)check.push('Título e ano coincidentes')
  if(!r.Título||!r.Ano)check.push('Metadados incompletos')
  r.Situação=reason.length?'Excluído':check.length?'Conferir':'Para triagem';r.Motivo=reason.concat(check).join('; ')
@@ -313,33 +401,31 @@ function classify(rows,s){
 }
 el('run').onclick=async()=>{
  if(!refresh()||!(el('oa').checked||el('ep').checked))return alert('Confira descritores, período e bases selecionadas.')
- settings={q:query.textContent.replaceAll('\n',' '),info:info.textContent,a:start.value,b:end.value,max:+el('limit').value,open:access.selectedIndex,rev:review.checked,meta:meta.checked,lang:['en','pt','es'].filter((_,i)=>document.querySelectorAll('#editor input[type=checkbox]')[i].checked)}
+ let active=filters();if(!active)return
+ settings=active;el('apply').disabled=true;el('loadbook').disabled=true
  logs=[];controller=new AbortController();el('results').hidden=true;el('run').disabled=true;el('stop').hidden=false
  progress()
  try{
  let batches=await Promise.all([true,false].filter(o=>el(o?'oa':'ep').checked).map(o=>retrieve(o,settings)))
- records=classify(batches.flat(),settings)
- el('summary').textContent=settings.q+' · '+settings.info
- let opts=[...el('state').options].slice(0,4),counts=opts.map(o=>records.filter(r=>r.Situação===o.value).length)
- el('metrics').textContent=records.length+' recebidos   •   '+opts.map((o,i)=>counts[i]+' '+o.value.toLowerCase()).join('   •   ')
- el('state').selectedIndex=Math.max(0,counts.findIndex(Boolean));el('find').value='';el('results').hidden=false;render()
- }finally{el('run').disabled=false;el('stop').hidden=true}
+ originals=batches.flat();source='Busca online';display()
+ }finally{el('loadbook').disabled=false;el('run').disabled=false;el('stop').hidden=true}
 }
 el('stop').onclick=()=>controller.abort()
 function render(append=false){
- let list=el('list'),f=el('find').value.toLowerCase(),state=el('state').value,rows=records.filter(r=>(state==='Todos'||state===r.Situação)&&[r.Título,r.Autores,r.DOI].join(' ').toLowerCase().includes(f))
+ let list=el('list'),f=el('find').value.toLowerCase(),state=el('state').value,rows=records.filter(r=>(!el('coverage').value||r.Aderência===el('coverage').value)&&(state==='Todos'||state===r.Situação)&&[r.Título,r.Autores,r.DOI].join(' ').toLowerCase().includes(f))
  if(!append){shown=0;list.textContent=rows.length?'':'Nenhum registro nesta seleção.'}
  for(let r of rows.slice(shown,shown+25)){
  let box=document.createElement('div');list.append(box)
  function put(tag,text,parent=box){let node=document.createElement(tag);node.textContent=text;parent.append(node);return node}
  put('aside',[r.Fontes||r.Base,r.Ano,r.Periódico,r.Idioma,r.Aberto==='Sim'?'Acesso aberto':'',r.Motivo].filter(Boolean).join(' · '))
  put('h3',r.Título||'Sem título');put('aside',r.Autores||'')
+ if(r.Aderência){put('span',r.Categoria+' · '+r.Aderência+' · '+r.Cobertura);put('aside',[r.Evidências,r.Ausentes&&'Sem ocorrência de '+r.Ausentes,r.Lacunas&&'Campos em branco • '+r.Lacunas].filter(Boolean).join(' | '))}
  if(r.Resumo){let d=put('details','');put('summary','Resumo',d);put('div',r.Resumo,d)}
- for(let [label,href] of [['Abrir artigo',r.Link],['PDF',r.PDF]])if(href){let a=put('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer'}
+ for(let [label,href] of [['Abrir artigo',r.Link],['PDF',r.PDF]])if(url(href)){let a=put('a',label);a.href=href;a.target='_blank';a.rel='noopener noreferrer'}
  }
  shown+=25;el('more').hidden=shown>=rows.length
 }
-el('more').onclick=()=>render(true);el('state').onchange=el('find').oninput=()=>render()
+el('more').onclick=()=>render(true);el('coverage').onchange=el('state').onchange=el('find').oninput=()=>render()
 function workbook(){
  let wb=XLSX.utils.book_new()
  function sheet(name,rows){
@@ -348,7 +434,7 @@ function workbook(){
  for(let [addr,c] of Object.entries(ws))if(typeof c.v==='string'&&url(c.v)&&c.v.length<1500)c.l={Target:c.v}}
  XLSX.utils.book_append_sheet(wb,ws,name)
  }
- sheet('Protocolo',logs);sheet('Todos',records)
+ sheet('Protocolo',logs);sheet('Filtros',currentAudit);sheet('Originais',originals);sheet('Todos',records)
  for(let name of ['Para triagem','Conferir','Excluído','Duplicado'])sheet(name,records.filter(r=>r.Situação===name))
  return wb
 }
