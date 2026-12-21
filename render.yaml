@@ -1,0 +1,15 @@
+services:
+  - type: web
+    name: metalis-search-web
+    runtime: node
+    plan: free
+    buildCommand: node --version
+    startCommand: node server.mjs
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_VERSION
+        value: 24.24.0
+      - key: LOGIN_GPCET
+        sync: false
+      - key: SERPAPI_KEY
+        sync: false
