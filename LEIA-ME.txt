@@ -1,4 +1,4 @@
-METALIS SEARCH 1.010.2027 | GPCET · UFSM
+METALIS SEARCH 1.011.2027 | GPCET · UFSM
 Extraia o ZIP e abra index.html. Para o GitHub Pages do METALIS SEARCH, substitua o index.html. Guarde buscas e referências pessoais fora do repositório público.
 
 1. Preencha título e pesquisador, descritores, período e filtros. Se usar bases automáticas, execute Buscar artigos antes de adicionar lotes assistidos. Uma nova busca automática substitui a coleta. Salve uma cópia antes.
@@ -7,4 +7,4 @@ Extraia o ZIP e abra index.html. Para o GitHub Pages do METALIS SEARCH, substitu
 4. Google Acadêmico — em cada referência, escolha Citar e BibTeX. Copie as entradas completas no campo ou use arquivos. A importação aceita BibTeX simples, RIS com TY e ER, e primeira aba de XLSX ou CSV UTF-8. Cabeçalhos usuais incluem Title, Year, Authors, Source title, DOI, Abstract, Author Keywords. Confira caracteres especiais e campos ausentes. Os registros não recebem acesso aberto presumido.
 5. Confira o lote e adicione uma única vez. Para documentar uma busca sem registros incorporados, deixe os campos de referências vazios. O fluxo preliminar contabiliza referências importadas. Confira exclusões, possíveis duplicatas, DOI e dados incompletos. Em caso de múltiplas buscas, mantenha um lote por consulta. O relatório preliminar requer revisão para uso em PRISMA.
 6. Salvar busca gera o projeto .search.json, incluindo o histórico dos lotes adicionados. Baixar Excel inclui Busca assistida e Protocolo. Os arquivos dos artigos não são baixados pelo botão de busca assistida.
-Na seção 04, Marcar todas seleciona as cinco bases automáticas. Clique novamente para desmarcar todas. Depois de mudar a seleção, clique em Buscar artigos. O atalho Google Acadêmico abre a preparação da busca assistida.
+Na seção 04, Marcar todas seleciona as cinco bases automáticas. Clique novamente para desmarcar todas. Depois de mudar a seleção, clique em Buscar artigos. Abrir Google Acadêmico abre a consulta em nova aba. Se necessário, use Copiar link.
