@@ -69,7 +69,7 @@ http.createServer(async(req,res)=>{
  if(req.headers.authorization!=='Bearer '+s.csrf)return send(403,{error:'Sessão alterada. Salve a busca e entre novamente.'})
  if(path==='/logout'){sessions.delete(id);res.setHeader('Set-Cookie',makeCookie(''));return send(200,{ok:true})}
  if(path==='/api/textos'||path==='/pdf'){
- if(body.check===true)return send(200,{version:'1.016',unpaywall:!!env.UNPAYWALL_EMAIL?.trim(),openalex:!!env.OPENALEX_API_KEY?.trim()})
+ if(body.check===true)return send(200,{version:'1.019',unpaywall:!!env.UNPAYWALL_EMAIL?.trim(),openalex:!!env.OPENALEX_API_KEY?.trim()})
  return await recoverPDF(body,s,req,res,send)
  }
  if(!['/scholar','/account'].includes(path))return send(404,{})
@@ -112,7 +112,7 @@ http.createServer(async(req,res)=>{
 function sessionMeta(s){return '<meta name="server112" content="'+s.csrf+'" data-user="'+s.user+'" data-group="'+(allowed(s)?1:0)+'" data-disk="'+(durable?1:0)+'">'}
 
 // Only public scholarly hosts. Never send cookies, API tokens or user headers to PDF hosts.
-const pdfHosts=new Set('europepmc.org www.ebi.ac.uk pmc.ncbi.nlm.nih.gov www.ncbi.nlm.nih.gov www.scielo.br www.scielo.org scielo.isciii.es www.scielo.cl www.frontiersin.org journals.plos.org link.springer.com bmcpediatr.biomedcentral.com bmcnurs.biomedcentral.com bmccancer.biomedcentral.com www.mdpi.com www.nature.com www.sciencedirect.com sciencedirect.com onlinelibrary.wiley.com files.eric.ed.gov arxiv.org'.split(' '))
+const pdfHosts=new Set('revistatopicos.com.br www.uticvirtual.edu.py jamanetwork.com flore.unifi.it europepmc.org www.ebi.ac.uk pmc.ncbi.nlm.nih.gov www.ncbi.nlm.nih.gov www.scielo.br www.scielo.org scielo.isciii.es www.scielo.cl www.frontiersin.org journals.plos.org link.springer.com bmcpediatr.biomedcentral.com bmcnurs.biomedcentral.com bmccancer.biomedcentral.com www.mdpi.com www.nature.com www.sciencedirect.com sciencedirect.com onlinelibrary.wiley.com files.eric.ed.gov arxiv.org'.split(' '))
 let runningPDF=0
 async function limitedPDF(r,max){
  if(!r.ok||Number(r.headers.get('content-length'))>max){await r.body?.cancel();throw Error(r.ok?'arquivo acima do limite':'HTTP '+r.status)}
@@ -126,7 +126,7 @@ async function recoverPDF(body,s,req,res,send){
  const ac=new AbortController(),end=()=>ac.abort()
  res.once('close',end)
  const signal=AbortSignal.any([ac.signal,AbortSignal.timeout(45000)])
- let reasons=[],links=new Map()
+ let reasons=[],links=new Map(),pmcURL=''
  function add(src,url){if(url&&!links.has(url))links.set(url,src)}
  async function read(src,url,parse){
  try{const r=await fetch(url,{redirect:'error',signal:AbortSignal.any([signal,AbortSignal.timeout(8500)])})
@@ -139,6 +139,10 @@ async function recoverPDF(body,s,req,res,send){
  if(typeof body.direct==='string')add('Link aberto',body.direct)
  if(/^10\.\d{4,9}\/\S{1,240}$/.test(doi)){
  let tasks=[
+ read('PMC','https://pmc.ncbi.nlm.nih.gov/tools/idconv/api/v1/articles/?ids='+id+'&format=json',x=>{
+ const match=x.records?.find(v=>v.doi?.toLowerCase()===doi.toLowerCase()&&/^PMC[0-9]+$/.test(v.pmcid))
+ if(match){const code=match.pmcid+'.1';pmcURL='https://pmc-oa-opendata.s3.amazonaws.com/'+code+'/'+code+'.pdf'}
+ }),
  read('Crossref','https://api.crossref.org/works/'+id,x=>{
  const m=x.message
  if(m.license?.some(l=>/^https?:\/\/creativecommons\.org\/(licenses|publicdomain)\//i.test(l.URL)&&l.start?.timestamp<=Date.now()&&['vor','unspecified'].includes(l['content-version'])))
@@ -152,12 +156,13 @@ async function recoverPDF(body,s,req,res,send){
  }))
  await Promise.all(tasks)
  }
- for(let [raw,src] of [...links].slice(0,5)){
+ if(pmcURL)links=new Map([[pmcURL,'PMC'],...links])
+ for(let [raw,src] of [...links].slice(0,6)){
  if(signal.aborted)break
  try{
- let u=new URL(raw),t=AbortSignal.any([signal,AbortSignal.timeout(15000)])
+ let u=new URL(raw),t=AbortSignal.any([signal,AbortSignal.timeout(src==='PMC'?30000:15000)])
  for(let j=0;j<5;j++){
- if(u.protocol!=='https:'||u.port||u.username||u.password||!pdfHosts.has(u.hostname))throw Error('domínio fora da lista permitida')
+ if(u.protocol!=='https:'||u.port||u.username||u.password||(!pdfHosts.has(u.hostname)&&u.href!==pmcURL))throw Error('domínio fora da lista permitida')
  const r=await fetch(u,{redirect:'manual',signal:t,headers:{Accept:'application/pdf'}})
  if([301,302,303,307,308].includes(r.status)){
  await r.body?.cancel();if(j===4||!r.headers.get('location'))throw Error('redirecionamento incompleto')
@@ -170,7 +175,7 @@ async function recoverPDF(body,s,req,res,send){
  }
  }catch(e){reasons.push(src+': '+(tamePDF(e.message)))}
  }
- if(!res.destroyed)send(404,{error:[...new Set([signal.aborted?'Tempo esgotado':links.size?'PDF não recuperado':'Sem PDF aberto localizado',...reasons])].join(' · ')})
+ if(!res.destroyed)send(422,{error:[...new Set([signal.aborted?'Tempo esgotado':links.size?'PDF não recuperado':'Sem PDF aberto localizado',...reasons])].join(' · ')})
  }finally{res.off('close',end);runningPDF--;s.loadingPDF--}
 }
 function tamePDF(msg){return /^(HTTP \d+|arquivo acima|domínio fora|página ou|redirecionamento)/.test(msg)?msg:'tempo esgotado ou falha de rede'}

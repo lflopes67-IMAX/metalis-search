@@ -1,6 +1,6 @@
-# METALIS SEARCH 1.016.2027 · GPCET / UFSM
+# METALIS SEARCH 1.019.2027 · GPCET / UFSM
 
-## Atualização das versões 1.014 e 1.015
+## Atualização das versões 1.014 a 1.016
 Salve a busca e o ZIP antes de atualizar. Substitua os seis arquivos na raiz de metalis-search-web, mantendo o serviço existente e suas variáveis. Aguarde o deploy e entre novamente. Use Abrir busca para recuperar o arquivo .search.json. A busca salva não guarda os PDFs.
 
 Na aba METALIS, selecione o conjunto e gere o pacote, com ou sem baixar PDFs. O ZIP contém a coleta completa na planilha de auditoria. Somente os registros do manifesto entram no METALIS 4.011. Não publique dados de pesquisa no GitHub.
@@ -30,3 +30,6 @@ Para compartilhar a franquia entre contas, configure um único serviço com disc
 Se o login indicar erro de URL, confira APP_URL e o domínio acessado. Ao reativar um serviço adormecido, aguarde a inicialização e faça login novamente. Para manter a versão anterior, não altere o repositório metalis-search nem o seu endereço.
 
 Em Resultados → METALIS, use Testar conexão com o servidor. O teste confere sessão, versão e presença das configurações, sem validar credenciais externas. A rota alternativa pertence ao mesmo serviço.
+A versão 1.019 consulta o conversor de DOI do PubMed Central e tenta o PDF público da versão 1 do registro correspondente. Confira a versão do documento e o DOI antes de incluí-lo. Nem todos os depósitos têm PDF disponível.
+
+Atualização 1.019. O administrador publica os arquivos no mesmo repositório privado. O pesquisador usa o endereço existente. Em Resultados → METALIS escolha o conjunto e continue com ou sem PDFs. O ZIP contém LIMITACOES.txt, a planilha completa e os textos disponíveis. Não compartilhe o pacote publicamente. Para anexar vários PDFs use números da coleta atual e confira os títulos.
